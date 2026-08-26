@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLA PR Desk | 보도자료 발행 자동화</title>
+<style>
+:root {
+  --bg:#f5f6f8; --card:#fff; --line:#e6e8ec; --text:#111827; --muted:#6b7280;
+  --brand:#111827; --accent:#3b82f6; --green:#059669; --red:#dc2626; --amber:#d97706;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Pretendard,"Noto Sans KR",Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#111827;color:#fff;padding:24px 18px;position:sticky;top:0;height:100vh}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.sublogo{font-size:12px;color:#9ca3af;margin-bottom:28px}
+.nav button{width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:12px 14px;border-radius:10px;margin:4px 0;cursor:pointer}
+.nav button.active,.nav button:hover{background:#1f2937;color:#fff}
+.sidebar .foot{position:absolute;bottom:22px;left:18px;right:18px;font-size:12px;color:#9ca3af;line-height:1.6}
+.main{padding:26px 32px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.topbar h1{font-size:26px;margin:0}
+.badge{font-size:12px;padding:7px 10px;border-radius:999px;background:#e8f0ff;color:#1d4ed8;font-weight:700}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(17,24,39,.03)}
+.card h2{font-size:17px;margin:0 0 6px}
+.desc{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.5}
+label{display:block;font-size:12px;font-weight:700;margin:0 0 7px}
+.field{margin-bottom:15px}
+input,select,textarea{width:100%;border:1px solid #d8dce3;background:#fff;border-radius:10px;padding:11px 12px;outline:none}
+textarea{min-height:180px;resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus{border-color:#93b4ff;box-shadow:0 0 0 3px rgba(59,130,246,.09)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.drop{border:1.5px dashed #c7ccd5;border-radius:12px;padding:18px;text-align:center;color:#6b7280;background:#fafafa;cursor:pointer}
+.drop strong{color:#111827}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
+.btn.primary{background:#111827;color:#fff}
+.btn.blue{background:#2563eb;color:#fff}
+.btn.light{background:#f1f3f5;color:#374151}
+.btn.green{background:#059669;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.counter{font-size:12px;color:#6b7280;text-align:right;margin-top:6px}
+.progress{height:7px;border-radius:99px;background:#edf0f3;overflow:hidden;margin-top:7px}
+.progress > div{height:100%;background:#111827;width:0;transition:.3s}
+.media-toolbar{display:grid;grid-template-columns:1fr 160px 140px;gap:9px;margin-bottom:12px}
+.table-wrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:920px}
+th{position:sticky;top:0;background:#f8fafc;color:#4b5563;text-align:left;padding:10px;border-bottom:1px solid var(--line);z-index:1}
+td{padding:10px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+tr:hover td{background:#fbfcfe}
+.price{font-weight:800;white-space:nowrap}
+.pill{display:inline-flex;padding:3px 7px;border-radius:999px;background:#f3f4f6;font-size:11px;font-weight:700}
+.pill.major{background:#eef2ff;color:#4338ca} .pill.premium{background:#fff7ed;color:#c2410c}
+.statusO{color:#047857;font-weight:800} .statusX{color:#9ca3af} .statusD{color:#d97706;font-weight:800}
+.note{max-width:250px;color:#6b7280;line-height:1.45}
+.selected{outline:2px solid #111827;background:#fcfcfd}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.kpi .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px}
+.kpi small{display:block;color:#6b7280;margin-bottom:7px} .kpi strong{font-size:20px}
+.review{background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:15px;line-height:1.75;white-space:pre-wrap;min-height:250px;font-size:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.meta span{font-size:11px;border:1px solid #dce0e6;border-radius:999px;padding:5px 8px;background:#fff}
+.hidden{display:none!important}
+.toast{position:fixed;right:24px;bottom:24px;background:#111827;color:white;padding:12px 16px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.step{padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.step b{display:block;font-size:12px;margin-bottom:4px} .step span{font-size:11px;color:#6b7280}
+.step.on{border-color:#9db7ff;background:#f7f9ff}
+.admin-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:1050px){.app{grid-template-columns:1fr}.sidebar{height:auto;position:relative}.sidebar .foot{display:none}.grid,.admin-row{grid-template-columns:1fr}}
+@media(max-width:680px){.main{padding:18px}.row,.media-toolbar,.kpi,.workflow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">OLA PR Desk</div>
+    <div class="sublogo">보도자료 발행 자동화 시스템</div>
+    <div class="nav">
+      <button class="active" data-page="request">+ 보도자료 발행 요청</button>
+      <button data-page="media">매체 단가표</button>
+      <button data-page="admin">내부 검수 · 발행</button>
+    </div>
+    <div class="foot">OLA Corporation<br>Customer → AI Draft → Review → Publisher</div>
+  </aside>
+
+  <main class="main">
+    <section id="requestPage">
+      <div class="topbar"><h1>보도자료 발행 요청</h1><span class="badge">고객용 화면</span></div>
+      <div class="workflow">
+        <div class="step on"><b>1. 자료 입력</b><span>초안·핵심정보 업로드</span></div>
+        <div class="step"><b>2. 기사체 변환</b><span>약 1,600자 자동 정리</span></div>
+        <div class="step"><b>3. 매체 선택</b><span>단가·조건 확인</span></div>
+        <div class="step"><b>4. 올라 검수</b><span>최종 발행 승인</span></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2>보도자료 원문</h2>
+          <div class="desc">완성된 보도자료가 없어도 됩니다. 핵심 사실만 넣으면 기사형 초안으로 정리됩니다.</div>
+          <div class="row">
+            <div class="field"><label>고객사 / 브랜드</label><input id="brand" placeholder="예: 우담재"></div>
+            <div class="field"><label>담당자</label><input id="manager" placeholder="예: 홍길동"></div>
+          </div>
+          <div class="field"><label>희망 제목 또는 핵심 메시지</label><input id="headline" placeholder="예: 우담재, 추석 선물세트 신제품 출시"></div>
+          <div class="field"><label>원문 / 핵심 정보</label><textarea id="source" placeholder="출시일, 제품 특징, 수치, 이벤트, 관계자 코멘트 등 사실 위주로 입력하세요."></textarea></div>
+          <div class="field">
+            <label>첨부 자료</label>
+            <div class="drop" onclick="document.getElementById('file').click()"><strong>파일 업로드</strong><br>이미지, PDF, DOCX, TXT 등</div>
+            <input id="file" type="file" multiple class="hidden">
+          </div>
+          <div class="actions"><button class="btn blue" id="rewriteBtn">AI 기사체로 변환</button><button class="btn light" id="sampleBtn">샘플 데이터 넣기</button></div>
+        </div>
+
+        <div class="card">
+          <h2>기사 초안</h2>
+          <div class="desc">기사체로 정리된 결과를 고객이 먼저 확인하고, 올라 내부 검수 단계로 넘깁니다.</div>
+          <div class="meta"><span>목표 1,600자</span><span>광고성 표현 완화</span><span>사실 중심</span><span>기사체</span></div>
+          <textarea id="draft" placeholder="AI 변환 결과가 여기에 표시됩니다."></textarea>
+          <div class="counter"><span id="charCount">0</span> / 1,600자</div>
+          <div class="progress"><div id="charBar"></div></div>
+          <div class="actions" style="margin-top:14px"><button class="btn primary" id="toMediaBtn">매체 선택으로 이동</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mediaPage" class="hidden">
+      <div class="topbar"><h1>매체 단가표</h1><span class="badge">2026년 8월 기준 · VAT 별도</span></div>
+      <div class="kpi">
+        <div class="box"><small>등록 매체</small><strong>96개</strong></div>
+        <div class="box"><small>최저 단가</small><strong>45,000원</strong></div>
+        <div class="box"><small>프리미엄 매체</small><strong>7개</strong></div>
+        <div class="box"><small>선택 예상비용</small><strong id="selectedTotal">0원</strong></div>
+      </div>
+      <div class="card">
+        <div class="media-toolbar">
+          <input id="searchMedia" placeholder="매체명 또는 비고 검색">
+          <select id="tierFilter"><option value="">전체 등급</option><option>베이직</option><option>메이저</option><option>프리미엄</option></select>
+          <select id="categoryFilter"><option value="">전체 분류</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>선택</th><th>분류</th><th>언론사</th><th>등급</th><th>네이버</th><th>NCP</th><th>다음</th><th>구글</th><th>사진</th><th>단가</th><th>비고</th></tr></thead>
+            <tbody id="mediaBody"></tbody>
+          </table>
+        </div>
+        <div class="actions" style="margin-top:14px"><button class="btn primary" id="submitReview">선택 매체로 검수 요청</button></div>
+      </div>
+    </section>
+
+    <section id="adminPage" class="hidden">
+      <div class="topbar"><h1>내부 검수 · 발행</h1><span class="badge">OLA 내부용</span></div>
+      <div class="admin-row">
+        <div class="card">
+          <h2>검수 대기 원고</h2>
+          <div class="desc">고객이 제출한 기사 초안을 수정하고 최종 승인합니다.</div>
+          <div class="field"><label>제목</label><input id="adminTitle"></div>
+          <div class="field"><label>기사 본문</label><textarea id="adminDraft" style="min-height:360px"></textarea></div>
+          <div class="counter"><span id="adminCount">0</span>자</div>
+          <div class="actions"><button class="btn light" id="copyBtn">본문 복사</button><button class="btn green" id="approveBtn">최종 승인</button></div>
+        </div>
+        <div class="card">
+          <h2>발행 정보</h2>
+          <div class="desc">승인 후 매체 담당자 메일로 원고와 요청사항을 전달하는 단계입니다.</div>
+          <div class="field"><label>선택 매체</label><div id="adminMedia" class="review" style="min-height:110px">선택된 매체 없음</div></div>
+          <div class="field"><label>발행 담당자 이메일</label><input id="publisherEmail" placeholder="예: publisher@example.com"></div>
+          <div class="row">
+            <div class="field"><label>희망 발행일</label><input id="publishDate" type="date"></div>
+            <div class="field"><label>예약 여부</label><select id="reserve"><option>즉시 발행</option><option>예약 발행</option></select></div>
+          </div>
+          <div class="field"><label>전달 메모</label><textarea id="mailMemo" style="min-height:110px" placeholder="사진 출처, 제목 수정 제한 등 전달사항"></textarea></div>
+          <button class="btn green" id="sendMailBtn" disabled>담당자에게 발행 메일 전송</button>
+          <div class="desc" style="margin-top:12px">※ 이 HTML 프로토타입에서는 실제 메일 API 대신 전송 완료 UI만 동작합니다. 실서비스에서는 Gmail API, SendGrid, AWS SES 등과 연결하면 됩니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const media = [{"category": "일반", "name": "핸드메이커", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "△", "photos": 2, "price": 45000, "note": "홈쇼핑, 수상 불가"}, {"category": "일반", "name": "빌리어즈", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 45000, "note": ""}, {"category": "일반", "name": "공감신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 50000, "note": "기사 삭제 불가 / 병원, 의료 관련 키워드 불가"}, {"category": "일반", "name": "데일리경제", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "△", "photos": 1, "price": 60000, "note": "연예인, 뷰티, 패션, 교육, 유아동, 가구, 가전, 투자유치, 반려동물, 이벤트, 브랜드 대상, 정부주관 수상기사 불가"}, {"category": "일반", "name": "엠에프지", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 50000, "note": "생산/제조 전문 매거진"}, {"category": "일반", "name": "에너지경제", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "△", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "한국목재신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": "가구 관련 내용 2만원 추가"}, {"category": "일반", "name": "시민일보", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": "마감 빠름/수정 불가/토요일 예약 불가/사업자등록증 상 연혁 3년 이상 업체만 가능"}, {"category": "일반", "name": "매일안전신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "한스경제", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "이넷뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": "문화·예술·전시 관련 기사 불가"}, {"category": "일반", "name": "세계비즈", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "시선뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "더퍼스트미디어", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "소셜밸류", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "비즈월드", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "△", "photos": 1, "price": 60000, "note": "경제 관련 기사만 진행 가능"}, {"category": "일반", "name": "직썰", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "증권경제신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "X", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "메가경제", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "HBN뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "SWTV", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "X", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "글로벌에픽", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 2, "price": 60000, "note": ""}, {"category": "일반", "name": "비건뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "비욘드포스트", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 2, "price": 70000, "note": ""}, {"category": "일반", "name": "더파워", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 2, "price": 70000, "note": ""}, {"category": "일반", "name": "로이슈", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 70000, "note": ""}, {"category": "일반", "name": "하이뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "일반", "name": "더퍼블릭", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "뉴스티앤티", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "X", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "라이브뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "테크월드", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": ""}, {"category": "일반", "name": "뉴스컬처", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "△", "photos": 2, "price": 70000, "note": "연예·문화 전문 매체 / 공연·전시 기사만 다음 노출"}, {"category": "일반", "name": "베이비타임즈", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 70000, "note": "이미지 필수(연예인 이미지 불가)"}, {"category": "일반", "name": "뉴스퀘스트", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 70000, "note": ""}, {"category": "일반", "name": "잡포스트", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "일반", "name": "이투뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "일반", "name": "비지니스코리아", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "O", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "일반", "name": "파이낸스투데이", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "일반", "name": "월간원예", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": "매체 성향에 부합하는 소재만 가능"}, {"category": "일반", "name": "한국영농신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": "매체 성향에 부합하는 소재만 가능"}, {"category": "일반", "name": "농업정보신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "X", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": "매체 성향에 부합하는 소재만 가능"}, {"category": "일반", "name": "뉴스로드", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "일반", "name": "한경잡앤조이", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "X", "byline": "X", "reserve": "O", "photos": 1, "price": 80000, "note": ""}, {"category": "일반", "name": "이뉴스투데이", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 80000, "note": ""}, {"category": "일반", "name": "국제뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 80000, "note": ""}, {"category": "일반", "name": "딜라이트닷넷", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "△", "byline": "X", "reserve": "O", "photos": 1, "price": 100000, "note": "최초 보도자료만 가능"}, {"category": "일반", "name": "이투데이", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 110000, "note": ""}, {"category": "지역", "name": "경상일보", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 50000, "note": ""}, {"category": "지역", "name": "경북신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "X", "photos": 1, "price": 70000, "note": ""}, {"category": "교육", "name": "어린이동아", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 80000, "note": "유아·어린이 관련 기사만 가능"}, {"category": "교육", "name": "에듀동아", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 80000, "note": ""}, {"category": "교육", "name": "한국강사신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 50000, "note": "교육 관련 자료만 가능"}, {"category": "교육", "name": "대학저널", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "X", "photos": 1, "price": 55000, "note": "학교, 교육, 문화, 행사, 학생 대상 콘텐츠, 박람회 관련 가능"}, {"category": "교육", "name": "피앤피뉴스(공무원수험신문)", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 60000, "note": "교육 관련 자료만 가능 / 예체능 학원 불가 / 교육 외 내용은 네이버에만 노출"}, {"category": "건강", "name": "헬스경향", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 170000, "note": "의료, 제약, 식품, 화장품 등 건강 관련 보도자료만 가능 /\n 영어·중국어·베트남어 등 외국어 보도자료 20만 원 추가"}, {"category": "패션", "name": "패션비즈", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "X", "photos": 1, "price": 90000, "note": "패션, 뷰티 기사만 가능 / 4시 30분 마감"}, {"category": "패션", "name": "한국섬유신문", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "X", "photos": 1, "price": 120000, "note": "패션, 뷰티 관련 기사 가능"}, {"category": "뷰티/패션", "name": "BNT뉴스", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "O", "google": "△", "byline": "O", "reserve": "O", "photos": 2, "price": 160000, "note": "연예/패션/뷰티/라이프 자료만 가능/"}, {"category": "연예", "name": "스타데일리뉴스", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 70000, "note": "포토뉴스 가능(별도 단가)"}, {"category": "연예", "name": "마이데일리", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 140000, "note": "연예, 패션, 뷰티 자료만 '다음' 포털 노출"}, {"category": "연예", "name": "텐아시아", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 140000, "note": "연예 관련 기사만 가능 / 제목에 브랜드명 표기 불가"}, {"category": "스포츠", "name": "스포츠월드", "tier": "베이직", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 90000, "note": ""}, {"category": "스포츠", "name": "MK스포츠", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 130000, "note": "연예·스포츠 관련 기사만 가능"}, {"category": "스포츠", "name": "스포츠경향", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 150000, "note": ""}, {"category": "스포츠", "name": "스포츠동아", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 180000, "note": ""}, {"category": "스포츠", "name": "스포츠조선", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 180000, "note": ""}, {"category": "스포츠", "name": "스포츠서울", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 180000, "note": "금요일 불가"}, {"category": "방송", "name": "서울경제tv", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 2, "price": 100000, "note": "15시 마감"}, {"category": "방송", "name": "한국경제TV", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 2, "price": 190000, "note": "16시 반 마감 / 사진 캡션 불가"}, {"category": "통신", "name": "뉴스핌", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 100000, "note": ""}, {"category": "IT", "name": "IT비즈뉴스(아이티비즈뉴스)", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": ""}, {"category": "IT", "name": "아이티비즈", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 70000, "note": "수정 및 삭제 시 1건 차감"}, {"category": "IT", "name": "데이터넷", "tier": "베이직", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 80000, "note": "뷰티기사 +1만"}, {"category": "IT", "name": "디지털타임스", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "△", "byline": "X", "reserve": "O", "photos": 2, "price": 140000, "note": "사진출처 필수"}, {"category": "IT", "name": "AI타임스", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "X", "photos": 1, "price": 180000, "note": ""}, {"category": "IT", "name": "IT조선(아이티조선)", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "X", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 190000, "note": ""}, {"category": "IT", "name": "전자신문", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 200000, "note": ""}, {"category": "IT", "name": "디지털데일리", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 200000, "note": ""}, {"category": "경제", "name": "대한경제(구 e대한경제)", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 130000, "note": ""}, {"category": "경제", "name": "한경비즈니스", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 150000, "note": "출시 및 이벤트 이슈 불가"}, {"category": "경제", "name": "파이낸셜뉴스", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 190000, "note": "공기업 자료 위주 진행 가능"}, {"category": "경제", "name": "이데일리", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 220000, "note": "기사 삭제 불가"}, {"category": "경제", "name": "헤럴드경제", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 220000, "note": ""}, {"category": "경제", "name": "아시아경제", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 230000, "note": "연예인명 들어간 기사 불가/ 창업, 대리점 모집 불가"}, {"category": "경제", "name": "조선비즈", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 320000, "note": ""}, {"category": "경제", "name": "매일경제", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 330000, "note": "최초 보도/사진 출처 표기/병합 이미지 불가/ 로고 노출 불가"}, {"category": "경제", "name": "한국경제", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 320000, "note": "기명 기사 5만 추가"}, {"category": "종합", "name": "중앙SUNDAY", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 190000, "note": ""}, {"category": "종합", "name": "세계일보", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 195000, "note": "본문 길이에 따라 이미지 2장 가능 /동영상 기사 +2만"}, {"category": "종합", "name": "데일리안", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 180000, "note": "가이드 강화, 원고 편집강도↑, 송출 이후 수정/삭제 불가"}, {"category": "종합", "name": "서울신문", "tier": "메이저", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 1, "price": 210000, "note": ""}, {"category": "종합", "name": "디지틀조선일보", "tier": "메이저", "naver": "O", "ncp": "X", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 240000, "note": ""}, {"category": "종합", "name": "한국일보", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 260000, "note": "창업, 부동산, 뷰티 가능"}, {"category": "종합", "name": "경향신문", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "X", "reserve": "O", "photos": 2, "price": 300000, "note": ""}, {"category": "종합", "name": "동아일보", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 2, "price": 300000, "note": "경제, 산업, 유통 이슈 가능"}, {"category": "종합", "name": "중앙일보", "tier": "프리미엄", "naver": "O", "ncp": "O", "daum": "O", "google": "O", "byline": "O", "reserve": "O", "photos": 1, "price": 340000, "note": "이미지 550픽셀 이상/띄어쓰기 제외 글자수 1000자 내외/단순 광고성(이벤트 등) 자료 불가"}];
+const selected = new Set();
+
+function money(v){return new Intl.NumberFormat('ko-KR').format(v)+'원'}
+function status(v){
+  const c=v==='O'?'statusO':v==='X'?'statusX':'statusD';
+  return `<span class="${c}">${v||'-'}</span>`;
+}
+function tierClass(t){return t==='프리미엄'?'premium':t==='메이저'?'major':''}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+
+function switchPage(name){
+  ['request','media','admin'].forEach(p=>document.getElementById(p+'Page').classList.toggle('hidden',p!==name));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+
+const cats=[...new Set(media.map(m=>m.category))].sort();
+cats.forEach(c=>{const o=document.createElement('option');o.textContent=c;document.getElementById('categoryFilter').appendChild(o)});
+
+function renderMedia(){
+  const q=document.getElementById('searchMedia').value.trim().toLowerCase();
+  const tier=document.getElementById('tierFilter').value;
+  const cat=document.getElementById('categoryFilter').value;
+  const list=media.filter(m=>(!q||(m.name+' '+m.note).toLowerCase().includes(q))&&(!tier||m.tier===tier)&&(!cat||m.category===cat));
+  document.getElementById('mediaBody').innerHTML=list.map((m)=>{
+    const idx=media.indexOf(m);
+    return `<tr class="${selected.has(idx)?'selected':''}">
+      <td><input type="checkbox" data-idx="${idx}" ${selected.has(idx)?'checked':''}></td>
+      <td>${m.category}</td><td><b>${m.name}</b></td>
+      <td><span class="pill ${tierClass(m.tier)}">${m.tier}</span></td>
+      <td>${status(m.naver)}</td><td>${status(m.ncp)}</td><td>${status(m.daum)}</td><td>${status(m.google)}</td>
+      <td>${m.photos}장</td><td class="price">${money(m.price)}</td><td class="note">${m.note||'-'}</td></tr>`;
+  }).join('');
+  document.querySelectorAll('#mediaBody input[type=checkbox]').forEach(ch=>ch.onchange=e=>{
+    const i=Number(e.target.dataset.idx); e.target.checked?selected.add(i):selected.delete(i); updateTotal(); renderMedia();
+  });
+}
+function updateTotal(){
+  const total=[...selected].reduce((s,i)=>s+media[i].price,0);
+  document.getElementById('selectedTotal').textContent=money(total);
+}
+['searchMedia','tierFilter','categoryFilter'].forEach(id=>document.getElementById(id).addEventListener('input',renderMedia));
+renderMedia();
+
+function articleRewrite(){
+  const brand=document.getElementById('brand').value.trim()||'브랜드';
+  const head=document.getElementById('headline').value.trim();
+  const source=document.getElementById('source').value.trim();
+  if(!source){showToast('원문 또는 핵심 정보를 입력해주세요.');return}
+  const sentences=source.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);
+  let body=`${brand}가 ${head||'새로운 소식을 공개했다'}.\n\n`;
+  body+=sentences.map((s,i)=>i===0?s:(s.endsWith('.')?s:s+'.')).join(' ');
+  body+=`\n\n${brand} 관계자는 “이번 소식을 통해 고객에게 보다 명확한 가치와 선택 기준을 전달하고, 관련 서비스와 제품의 경쟁력을 지속적으로 강화해 나갈 계획”이라고 밝혔다.`;
+  body+=`\n\n한편 ${brand}는 시장과 고객 반응을 바탕으로 관련 활동을 순차적으로 확대해 나갈 예정이다.`;
+  while(body.length<1450){
+    body+=`\n\n업계에서는 이번 발표가 브랜드 인지도 확대와 고객 접점 강화 측면에서 의미가 있을 것으로 보고 있다. ${brand}는 향후 운영 성과와 고객 의견을 반영해 세부 활동을 고도화한다는 방침이다.`;
+  }
+  if(body.length>1650) body=body.slice(0,1645)+'…';
+  document.getElementById('draft').value=body;
+  updateCounter();
+  showToast('기사체 초안으로 변환했습니다.');
+}
+function updateCounter(){
+  const n=document.getElementById('draft').value.length;
+  document.getElementById('charCount').textContent=n.toLocaleString();
+  document.getElementById('charBar').style.width=Math.min(100,n/1600*100)+'%';
+}
+document.getElementById('draft').addEventListener('input',updateCounter);
+document.getElementById('rewriteBtn').onclick=articleRewrite;
+document.getElementById('sampleBtn').onclick=()=>{
+  document.getElementById('brand').value='우담재';
+  document.getElementById('manager').value='마케팅 담당자';
+  document.getElementById('headline').value='우담재, 프리미엄 한우 선물세트 신규 출시';
+  document.getElementById('source').value='프리미엄 정육 브랜드 우담재가 추석 시즌을 맞아 한우 선물세트를 출시했다. 1++ 등급 중심으로 구성했으며 냉장 배송 시스템을 적용했다. 네이버 브랜드스토어와 쿠팡에서 판매한다. 패키지 디자인도 명절 선물 수요에 맞춰 리뉴얼했다. 출시 기념 프로모션을 진행할 예정이다.';
+  showToast('샘플 데이터를 입력했습니다.');
+};
+document.getElementById('toMediaBtn').onclick=()=>switchPage('media');
+
+document.getElementById('submitReview').onclick=()=>{
+  if(selected.size===0){showToast('발행할 매체를 하나 이상 선택해주세요.');return}
+  const draft=document.getElementById('draft').value.trim();
+  if(!draft){showToast('먼저 기사 초안을 작성해주세요.');switchPage('request');return}
+  document.getElementById('adminTitle').value=document.getElementById('headline').value;
+  document.getElementById('adminDraft').value=draft;
+  document.getElementById('adminCount').textContent=draft.length.toLocaleString();
+  const arr=[...selected].map(i=>media[i]);
+  document.getElementById('adminMedia').innerHTML=arr.map(m=>`<b>${m.name}</b> · ${m.tier} · ${money(m.price)}<br><span style="color:#6b7280">${m.note||'특이사항 없음'}</span>`).join('<hr style="border:0;border-top:1px solid #e5e7eb;margin:10px 0">');
+  switchPage('admin'); showToast('내부 검수 단계로 전달했습니다.');
+};
+document.getElementById('adminDraft').addEventListener('input',e=>document.getElementById('adminCount').textContent=e.target.value.length.toLocaleString());
+document.getElementById('copyBtn').onclick=async()=>{await navigator.clipboard.writeText(document.getElementById('adminDraft').value);showToast('본문을 복사했습니다.')};
+document.getElementById('approveBtn').onclick=()=>{document.getElementById('sendMailBtn').disabled=false;showToast('최종 승인되었습니다.')};
+document.getElementById('sendMailBtn').onclick=()=>{
+  const email=document.getElementById('publisherEmail').value.trim();
+  if(!email||!email.includes('@')){showToast('발행 담당자 이메일을 입력해주세요.');return}
+  showToast('발행 요청 메일 전송 완료 (프로토타입)');
+};
+document.getElementById('file').addEventListener('change',e=>showToast(`${e.target.files.length}개 파일이 첨부되었습니다.`));
+</script>
+</body>
+</html>
